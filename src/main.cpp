@@ -1,0 +1,5 @@
+#include <Arduino.h>
+HardwareSerial Bus(2);constexpr int RX=16,TX=17,DE=4;uint16_t crc(const uint8_t*p,size_t n){uint16_t c=0xffff;while(n--){c^=*p++;for(int i=0;i<8;i++)c=(c&1)?(c>>1)^0xa001:c>>1;}return c;}
+bool read2(uint16_t*out){uint8_t q[]={1,3,0,0,0,2,0,0};uint16_t c=crc(q,6);q[6]=c&255;q[7]=c>>8;while(Bus.available())Bus.read();digitalWrite(DE,HIGH);Bus.write(q,8);Bus.flush();delayMicroseconds(300);digitalWrite(DE,LOW);uint8_t r[9];size_t n=0;uint32_t start=millis();while(millis()-start<250&&n<9)if(Bus.available())r[n++]=Bus.read();if(n!=9||r[0]!=1||r[1]!=3||r[2]!=4)return false;c=crc(r,7);if(r[7]!=(c&255)||r[8]!=(c>>8))return false;out[0]=(r[3]<<8)|r[4];out[1]=(r[5]<<8)|r[6];return true;}
+void setup(){Serial.begin(115200);pinMode(DE,OUTPUT);digitalWrite(DE,LOW);Bus.begin(9600,SERIAL_8N1,RX,TX);Serial.println("ModbusBench: unit 1, function 03, 2 registers");}
+void loop(){uint16_t v[2];if(read2(v))Serial.printf("OK,%u,%u\n",v[0],v[1]);else Serial.println("ERR,timeout-or-invalid-response");delay(1000);}

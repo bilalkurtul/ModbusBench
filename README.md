@@ -1,0 +1,2 @@
+# ModbusBench
+ESP32 Modbus RTU master reads two holding registers through MAX485-compatible RS-485; local Python frame simulator and CRC tests require only Python standard library. ESP32: RX2 GPIO16, TX2 GPIO17, DE and /RE tied to GPIO4. Verify transceiver supply and 3.3V logic compatibility. Do not hotwire bus A/B; use appropriate termination/bias. Python tests: python -m unittest discover -s tests -v. Simulator: python host/modbus_sim.py "01 03 00 00 00 02 c4 0b". Firmware physical RS-485 test not performed.
